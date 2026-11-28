@@ -2,11 +2,12 @@ from collections.abc import Sequence
 
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.chat.models import Chat, ChatMessage
+from app.services.s3 import delete_image, delete_images
 
 
 async def create_chat(
@@ -82,5 +83,19 @@ async def delete_chat(session: AsyncSession, user_id: UUID, chat_id: UUID):
             status_code=status.HTTP_404_NOT_FOUND,
         )
 
+    urls_query = select(ChatMessage.image_urls).where(
+        ChatMessage.chat_id == chat_id,
+        func.jsonb_array_length(ChatMessage.image_urls) > 0,
+    )
+    urls_result = await session.execute(urls_query)
+    image_urls = [
+        url
+        for urls in urls_result.scalars().all()
+        for url in urls
+    ]
+
     await session.delete(chat)
     await session.commit()
+
+    if image_urls:        
+        await delete_images(image_urls)

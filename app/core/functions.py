@@ -1,3 +1,5 @@
+from urllib.parse import urlparse
+
 from fastapi import HTTPException, Header, status
 
 from app.services.images.exceptions import MegabyteNotLessNull
@@ -16,3 +18,7 @@ async def check_content_length(content_length: int | None = Header(default=None)
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail="Файл слишком большой",
         )
+
+def extract_object_key(url: str) -> str:
+    parsed = urlparse(url)
+    return parsed.path.lstrip("/")

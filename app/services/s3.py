@@ -61,3 +61,22 @@ async def delete_image(key: str) -> bool:
             return True
     except ClientError:
         return False
+
+
+async def delete_images(keys: list[str]) -> bool:
+    if not keys:
+        return True
+
+    try:
+        async with get_s3_client() as s3:
+            for i in range(0, len(keys), 1000):
+                await s3.delete_objects(
+                    Bucket=settings.S3_BUCKET_NAME,
+                    Delete={
+                        "Objects": [{"Key": key} for key in keys[i : i + 1000]],
+                        "Quiet": True,
+                    },
+                )
+        return True
+    except ClientError:
+        return False
