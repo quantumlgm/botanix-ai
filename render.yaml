@@ -53,7 +53,7 @@ projects:
         sync: false
       region: oregon
       buildCommand: uv sync --no-install-project && uv run alembic upgrade head
-      startCommand: python -m app.main
+      startCommand: uv run python -m app.main
       autoDeployTrigger: commit
 
     - type: web

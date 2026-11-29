@@ -23,7 +23,6 @@ class UserMessageRequest(BaseModel):
 class ChatAskRequest(BaseModel):
     message: str = Field(default="", max_length=FieldLength.MESSAGE)
     image_urls: list[ImageUrl] = Field(default_factory=list, max_length=MAX_MESSAGE_IMAGES)
-    plant_context: str | None = Field(default=None)
 
     @model_validator(mode="after")
     def validate_content(self) -> "ChatAskRequest":
@@ -53,7 +52,7 @@ class UserChatResponse(BaseModel):
     id: UUID
     title: str
     plant_context: str | None
-    created_at: datetime.datetime
+    updated_at: datetime.datetime
 
     model_config = ConfigDict(from_attributes=True)
 

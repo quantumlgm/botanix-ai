@@ -28,7 +28,7 @@ def parse_response(response_content: bytes) -> PlantNetResponse:
 
 
 async def identify_service(image_bytes: bytes) -> PlantNetResponse:
-    params = {"api-key": settings.IDENTIFIER_API_KEY}
+    params = {"api-key": settings.IDENTIFIER_API_KEY.get_secret_value()}
 
     file_name = f"scan_{secrets.token_hex(4)}.jpg"
 
