@@ -7,7 +7,8 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.chat.models import Chat, ChatMessage
-from app.services.s3 import delete_image, delete_images
+from app.core.functions import extract_object_key
+from app.services.s3 import delete_images
 
 
 async def create_chat(
@@ -72,7 +73,7 @@ async def get_chat_messages(
     return list(reversed(messages))
 
 
-async def delete_chat(session: AsyncSession, user_id: UUID, chat_id: UUID):
+async def delete_chat(session: AsyncSession, user_id: UUID, chat_id: UUID) -> None:
     query = select(Chat).where(Chat.id == chat_id, Chat.user_id == user_id)
     result = await session.execute(query)
     chat = result.scalar_one_or_none()
@@ -88,14 +89,14 @@ async def delete_chat(session: AsyncSession, user_id: UUID, chat_id: UUID):
         func.jsonb_array_length(ChatMessage.image_urls) > 0,
     )
     urls_result = await session.execute(urls_query)
-    image_urls = [
-        url
+    object_keys = [
+        key
         for urls in urls_result.scalars().all()
         for url in urls
+        if (key := extract_object_key(url)) is not None
     ]
 
     await session.delete(chat)
     await session.commit()
-
-    if image_urls:        
-        await delete_images(image_urls)
+    
+    await delete_images(object_keys)

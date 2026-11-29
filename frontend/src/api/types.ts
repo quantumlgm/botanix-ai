@@ -10,7 +10,7 @@ export interface ChatItem {
   id: string;
   title: string;
   plant_context: string | null;
-  created_at: string;
+  updated_at: string;
 }
 
 export interface ChatMessageResponse {
@@ -77,7 +77,7 @@ export function isChatItem(value: unknown): value is ChatItem {
     typeof value.id === "string" &&
     typeof value.title === "string" &&
     (typeof value.plant_context === "string" || value.plant_context === null) &&
-    typeof value.created_at === "string"
+    typeof value.updated_at === "string"
   );
 }
 

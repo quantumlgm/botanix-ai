@@ -335,7 +335,7 @@ export function HomeScreen({
                             {chat.title || "Диалог о растении"}
                           </span>
                           <span className="mt-1 block truncate text-[11.5px] text-muted">
-                            {formatChatDate(chat.created_at)}
+                            {formatChatDate(chat.updated_at)}
                           </span>
                         </span>
                       </button>
