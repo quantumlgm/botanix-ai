@@ -1,8 +1,10 @@
 import secrets
-from app.core.config import settings
+
 from fastapi import Request
 from slowapi import Limiter
 from slowapi.util import get_remote_address
+
+from app.core.config import settings
 from app.core.security import validate_init_data
 
 
@@ -20,8 +22,8 @@ def get_rate_limit_key(request: Request) -> str:
         try:
             payload = validate_init_data(init_data=init_data)
             return f"tg:{payload.telegram_id}"
-        except Exception:
-            pass
+        except Exception:  # noqa: BLE001, S110
+            pass  # СДЕЛАТЬ ОБРАБОТКУ
 
     return get_remote_address(request)
 
@@ -29,5 +31,5 @@ def get_rate_limit_key(request: Request) -> str:
 limiter = Limiter(
     key_func=get_rate_limit_key,
     strategy="moving-window",
-    storage_uri=settings.RATE_LIMIT_STORAGE_URI
+    storage_uri=settings.RATE_LIMIT_STORAGE_URI,
 )

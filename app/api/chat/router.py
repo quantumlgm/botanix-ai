@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 from uuid import UUID
 
 from botocore.exceptions import BotoCoreError, ClientError
@@ -49,6 +50,9 @@ from app.services.s3 import build_image_url, upload_image
 
 router = APIRouter(prefix="/chats", tags=["Chats"])
 
+CurrentUser = Annotated[User, Depends(get_current_user)]
+DbSession = Annotated[AsyncSession, Depends(get_session)]
+
 
 @router.post(
     "",
@@ -60,8 +64,8 @@ router = APIRouter(prefix="/chats", tags=["Chats"])
 async def create_chat_handle(
     request: Request,
     payload: UserMessageRequest,
-    current_user: User = Depends(get_current_user),
-    session: AsyncSession = Depends(get_session),
+    current_user: CurrentUser,
+    session: DbSession,
 ) -> ChatCreateResponse:
     title = payload.message.strip()[:30] or "Фото растения"
 
@@ -93,8 +97,8 @@ async def send_message_handle(
     request: Request,
     chat_id: UUID,
     payload: UserMessageRequest,
-    current_user: User = Depends(get_current_user),
-    session: AsyncSession = Depends(get_session),
+    current_user: CurrentUser,
+    session: DbSession,
 ) -> BotReplyResponse:
     ai_reply = await send_message_flow(
         session=session,
@@ -117,8 +121,8 @@ async def send_message_stream_handle(
     request: Request,
     chat_id: UUID,
     payload: ChatAskRequest,
-    current_user: User = Depends(get_current_user),
-    session: AsyncSession = Depends(get_session),
+    current_user: CurrentUser,
+    session: DbSession,
 ) -> StreamingResponse:
     chat = await get_user_chat(
         session=session, chat_id=chat_id, user_id=current_user.id
@@ -147,13 +151,13 @@ async def send_message_stream_handle(
     response_model=MediaUploadResponse,
     summary="Upload an image in chat",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(check_content_length)]
+    dependencies=[Depends(check_content_length)],
 )
 @limiter.limit(RateLimit.MEDIUM)
 async def upload_chat_image_handle(
     request: Request,
-    file: UploadFile = File(...),
-    user: User = Depends(get_current_user),
+    user: CurrentUser,
+    file: Annotated[UploadFile, File(...)],
 ) -> MediaUploadResponse:
     file_bytes = await image_validate(file)
     extension = Path(file.filename or "").suffix.lower().lstrip(".") or "jpg"
@@ -180,10 +184,10 @@ async def upload_chat_image_handle(
 )
 async def get_messages_handle(
     chat_id: UUID,
+    current_user: CurrentUser,
+    session: DbSession,
     limit: int | None = Query(default=None, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    current_user: User = Depends(get_current_user),
-    session: AsyncSession = Depends(get_session),
 ) -> Sequence[ChatMessage]:
     await get_user_chat(session=session, chat_id=chat_id, user_id=current_user.id)
     return await get_chat_messages(
@@ -193,8 +197,8 @@ async def get_messages_handle(
 
 @router.get("", response_model=list[UserChatResponse], summary="Get all user chats")
 async def get_chats_handle(
-    current_user: User = Depends(get_current_user),
-    session: AsyncSession = Depends(get_session),
+    current_user: CurrentUser,
+    session: DbSession,
 ) -> Sequence[Chat]:
     user_chats = await get_user_chats(session=session, user_id=current_user.id)
     return user_chats
@@ -207,8 +211,8 @@ async def get_chats_handle(
 )
 async def delete_chat_handle(
     chat_id: UUID,
-    current_user: User = Depends(get_current_user),
-    session: AsyncSession = Depends(get_session),
+    current_user: CurrentUser,
+    session: DbSession,
 ) -> Response:
     await delete_chat(session=session, user_id=current_user.id, chat_id=chat_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

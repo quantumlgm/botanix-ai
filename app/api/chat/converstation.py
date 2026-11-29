@@ -228,7 +228,7 @@ async def stream_expert_reply(
             async for chunk in response_stream:
                 if chunk.choices and chunk.choices[0].delta.content:
                     await queue.put(chunk.choices[0].delta.content)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             await queue.put(exc)
         finally:
             await queue.put(done_marker)
@@ -253,7 +253,7 @@ async def stream_expert_reply(
     finally:
         if not producer_task.done():
             producer_task.cancel()
-        await asyncio.gather(producer_task, return_exceptions=True)\
+        await asyncio.gather(producer_task, return_exceptions=True)
 
 
 async def send_message_stream_flow(

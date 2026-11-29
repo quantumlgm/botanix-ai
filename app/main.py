@@ -1,6 +1,6 @@
 import asyncio
-from contextlib import asynccontextmanager
 import os
+from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI, Request
@@ -48,9 +48,7 @@ async def handle_rate_limit_exceeded(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        origin.strip()
-        for origin in settings.CORS_ALLOWED_ORIGINS
-        if origin.strip()
+        origin.strip() for origin in settings.CORS_ALLOWED_ORIGINS if origin.strip()
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -67,7 +65,7 @@ async def start_app():
     config = uvicorn.Config(
         app=app,
         host="0.0.0.0",
-        port=int(os.getenv("PORT", 8000)),
+        port=int(os.getenv("PORT", "8000")),
         log_level="info",
         proxy_headers=True,
         forwarded_allow_ips="*",

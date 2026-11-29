@@ -1,8 +1,7 @@
 import datetime
 import uuid
 
-from sqlalchemy import DateTime, create_engine, func, text
-from sqlalchemy import UUID
+from sqlalchemy import UUID, DateTime, create_engine, func, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -25,8 +24,8 @@ class Timestamp:
 class UuidId:
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        primary_key=True, 
-        default=uuid.uuid4, 
+        primary_key=True,
+        default=uuid.uuid4,
         server_default=text("gen_random_uuid()"),
     )
 

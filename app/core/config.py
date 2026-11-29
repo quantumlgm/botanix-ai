@@ -17,8 +17,8 @@ class AppSettings(BaseSettings):
     LLM_MAX_TOKENS: int = Field(default=2048, ge=256, le=8192)
     SSE_HEARTBEAT_SECONDS: float = Field(default=15.0, gt=0, le=60)
 
-    POSTGRES_USER: str ="botanix"
-    POSTGRES_DB: str ="botanix-postgres"
+    POSTGRES_USER: str = "botanix"
+    POSTGRES_DB: str = "botanix-postgres"
     POSTGRES_PASSWORD: SecretStr
     POSTGRES_HOST: str = "127.0.0.1"
     POSTGRES_PORT: int = 5433
@@ -64,8 +64,7 @@ class AppSettings(BaseSettings):
     def pg_asyncpg_dsn(self) -> str:
         return self._build_pg_dsn("postgresql+asyncpg")
 
-
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
-settings = AppSettings()
+settings = AppSettings()  # type: ignore[call-arg]

@@ -1,4 +1,4 @@
-from enum import Enum, IntEnum, StrEnum
+from enum import IntEnum, StrEnum
 from typing import Final
 
 
@@ -32,6 +32,6 @@ class LLMValues:
 
 class FieldLength(IntEnum):
     SHORT_TEXT = 100
-    STANDARD_TEXT = 255 
-    MESSAGE = 700   
-    URL = 2048 
+    STANDARD_TEXT = 255
+    MESSAGE = 700
+    URL = 2048

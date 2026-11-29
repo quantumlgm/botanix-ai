@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Request
 
 from app.api.users.models import User
@@ -15,6 +17,6 @@ router = APIRouter(prefix="/users", tags=["Users"])
 @limiter.limit(RateLimit.HIGH)
 async def get_user_profile_handle(
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: Annotated[User, Depends(get_current_user)],
 ) -> User:
     return current_user

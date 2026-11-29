@@ -1,9 +1,8 @@
 from collections.abc import Sequence
-
+from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
-from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.chat.models import Chat, ChatMessage
@@ -42,11 +41,7 @@ async def get_user_chat(
 
 
 async def get_user_chats(session: AsyncSession, user_id: UUID) -> Sequence[Chat]:
-    query = (
-        select(Chat)
-        .where(Chat.user_id == user_id)
-        .order_by(Chat.updated_at.desc())
-    )
+    query = select(Chat).where(Chat.user_id == user_id).order_by(Chat.updated_at.desc())
     result = await session.execute(query)
     return result.scalars().all()
 
@@ -98,5 +93,5 @@ async def delete_chat(session: AsyncSession, user_id: UUID, chat_id: UUID) -> No
 
     await session.delete(chat)
     await session.commit()
-    
+
     await delete_images(object_keys)

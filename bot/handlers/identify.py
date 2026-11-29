@@ -127,7 +127,7 @@ async def photo_handler(message: Message, bot: Bot):
             await status_msg.edit_text(
                 "⏳ Сервер слишком долго отвечает (возможно, просыпается). Попробуйте отправить фото ещё раз через минуту."
             )
-    except Exception:
+    except Exception:  # noqa: BLE001
         if status_msg:
             await status_msg.edit_text(
                 "❌ Не удалось распознать растение. Попробуйте сделать более чёткий снимок."

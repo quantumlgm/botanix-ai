@@ -1,9 +1,10 @@
 import datetime
 from typing import Annotated
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-from app.core.enums import FieldLength, Roles
 
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.core.enums import FieldLength, Roles
 
 MAX_MESSAGE_IMAGES = 4
 ImageUrl = Annotated[str, Field(max_length=FieldLength.URL)]
@@ -11,7 +12,9 @@ ImageUrl = Annotated[str, Field(max_length=FieldLength.URL)]
 
 class UserMessageRequest(BaseModel):
     message: str = Field(default="", max_length=FieldLength.MESSAGE)
-    image_urls: list[ImageUrl] = Field(default_factory=list, max_length=MAX_MESSAGE_IMAGES)
+    image_urls: list[ImageUrl] = Field(
+        default_factory=list, max_length=MAX_MESSAGE_IMAGES
+    )
 
     @model_validator(mode="after")
     def validate_content(self) -> "UserMessageRequest":
@@ -22,7 +25,9 @@ class UserMessageRequest(BaseModel):
 
 class ChatAskRequest(BaseModel):
     message: str = Field(default="", max_length=FieldLength.MESSAGE)
-    image_urls: list[ImageUrl] = Field(default_factory=list, max_length=MAX_MESSAGE_IMAGES)
+    image_urls: list[ImageUrl] = Field(
+        default_factory=list, max_length=MAX_MESSAGE_IMAGES
+    )
 
     @model_validator(mode="after")
     def validate_content(self) -> "ChatAskRequest":
