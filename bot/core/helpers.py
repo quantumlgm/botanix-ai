@@ -4,6 +4,10 @@ import telegramify_markdown
 from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
 
 from bot.core.config import settings
+from bot.core.texts import CARE_DISCLAIMER, PLANTNET_ATTRIBUTION
+
+PLANT_RESULT_LIMIT = 4000
+TRUNCATION_NOTICE = "\n\n\\.\\.\\. *Полный текст доступен в приложении*"
 
 
 def build_web_app_url(chat_id: str | None = None) -> str:
@@ -41,10 +45,12 @@ def build_plant_markdown(result: dict) -> str:
     full_markdown = "\n".join(header_parts) + "\n\n" + raw_reply
 
     converted = telegramify_markdown.markdownify(full_markdown)
+    footer = "\n\n" + telegramify_markdown.markdownify(
+        f"_{CARE_DISCLAIMER}_\n_{PLANTNET_ATTRIBUTION}_"
+    )
 
-    if len(converted) > 4000:
-        converted = (
-            converted[:4000] + "\n\n\\.\\.\\. *Полный текст доступен в приложении*"
-        )
+    body_limit = max(0, PLANT_RESULT_LIMIT - len(footer) - len(TRUNCATION_NOTICE))
+    if len(converted) > body_limit:
+        converted = converted[:body_limit] + TRUNCATION_NOTICE
 
-    return converted
+    return converted + footer

@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { HomeScreen } from "./screens/HomeScreen";
 import { IdentifyScreen } from "./screens/IdentifyScreen";
 import { ChatScreen } from "./screens/ChatScreen";
+import { TermsScreen } from "./screens/TermsScreen";
 import { getProfile } from "./api/endpoints";
 import { getErrorMessage } from "./api/errors";
+import { acceptTerms, hasAcceptedTerms } from "./legal/terms";
 import type { Screen } from "./types/navigation";
 import type { UserProfile } from "./api/types";
 
@@ -21,6 +23,7 @@ function App({ initialChatId = null }: AppProps) {
   const [activeChatTitle, setActiveChatTitle] = useState<string | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(hasAcceptedTerms);
 
   const handleBack = useCallback(() => {
     setCurrentScreen("home");
@@ -29,6 +32,10 @@ function App({ initialChatId = null }: AppProps) {
   }, []);
 
   useEffect(() => {
+    if (!termsAccepted) {
+      return;
+    }
+
     getProfile()
       .then((data) => setUser(data))
       .catch((err: unknown) => {
@@ -36,12 +43,17 @@ function App({ initialChatId = null }: AppProps) {
           getErrorMessage(err, "Не удалось загрузить профиль пользователя")
         );
       });
-  }, []);
+  }, [termsAccepted]);
 
   useEffect(() => {
     const backButton = window.Telegram?.WebApp?.BackButton;
 
     if (!backButton) {
+      return;
+    }
+
+    if (!termsAccepted) {
+      backButton.hide();
       return;
     }
 
@@ -57,7 +69,7 @@ function App({ initialChatId = null }: AppProps) {
       backButton.offClick(handleBack);
       backButton.hide();
     };
-  }, [currentScreen, handleBack]);
+  }, [currentScreen, handleBack, termsAccepted]);
 
   const handleOpenChat = (chatId: string, title?: string) => {
     setActiveChatId(chatId);
@@ -68,6 +80,15 @@ function App({ initialChatId = null }: AppProps) {
   const handleChatCreated = (chatId: string) => {
     setActiveChatId(chatId);
   };
+
+  const handleAcceptTerms = () => {
+    acceptTerms();
+    setTermsAccepted(true);
+  };
+
+  if (!termsAccepted) {
+    return <TermsScreen onAccept={handleAcceptTerms} />;
+  }
 
   return (
     <div className="app-shell flex h-full flex-col overflow-hidden text-ink">

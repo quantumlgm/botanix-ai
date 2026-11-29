@@ -34,6 +34,7 @@ import {
   extractCareTips,
   type CareTipKey,
 } from "../utils/care";
+import { CARE_DISCLAIMER, PLANTNET_ATTRIBUTION } from "../legal/terms";
 
 interface IdentifyScreenProps {
   onOpenChat: (chatId: string, title?: string) => void;
@@ -473,6 +474,14 @@ export function IdentifyScreen({ onOpenChat, onBack }: IdentifyScreenProps) {
                   </div>
                 )}
 
+                <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted">
+                  <ShieldAlert
+                    className="mt-px h-3.5 w-3.5 shrink-0 text-muted/70"
+                    strokeWidth={1.6}
+                  />
+                  <span>{CARE_DISCLAIMER}</span>
+                </p>
+
                 {result.reply && (
                   <>
                     <div className="my-5 h-px bg-line" />
@@ -508,6 +517,9 @@ export function IdentifyScreen({ onOpenChat, onBack }: IdentifyScreenProps) {
             Спросить ботаника
             <ArrowRight className="h-[18px] w-[18px]" strokeWidth={2} />
           </button>
+          <p className="mt-2 text-center text-[10px] leading-relaxed text-muted/70">
+            {PLANTNET_ATTRIBUTION}
+          </p>
         </div>
       )}
 
