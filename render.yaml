@@ -10,23 +10,23 @@ projects:
       plan: free
       envVars:
       - key: POSTGRES_PORT
-        FromDatabase:
+        fromDatabase:
           name: botanix-db
           property: port 
       - key: POSTGRES_HOST
-        FromDatabase:
+        fromDatabase:
           name: botanix-db
           property: host 
       - key: POSTGRES_DB
-        FromDatabase:
+        fromDatabase:
           name: botanix-db
           property: database 
       - key: POSTGRES_PASSWORD
-        FromDatabase:
+        fromDatabase:
           name: botanix-db
           property: password
       - key: POSTGRES_USER
-        FromDatabase:
+        fromDatabase:
           name: botanix-db
           property: user        
 
@@ -79,7 +79,5 @@ projects:
       user: botanix
       plan: free
       region: oregon
-      ipAllowList:
-      - source: 0.0.0.0/0
-        description: everywhere
+      ipAllowList: []
       postgresMajorVersion: "18"
