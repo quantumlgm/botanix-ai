@@ -13,8 +13,8 @@ const TIMEOUT_MESSAGE = "Сервер не ответил вовремя. Поп
 const DEFAULT_FALLBACK = "Не удалось выполнить запрос. Попробуйте ещё раз.";
 
 export class ApiError extends Error {
-  readonly status?: number;
-  readonly code?: string;
+  readonly status?: number | undefined;
+  readonly code?: string | undefined;
 
   constructor(
     message: string,

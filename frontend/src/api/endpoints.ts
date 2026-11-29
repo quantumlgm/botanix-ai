@@ -88,7 +88,7 @@ export async function getProfile(
   options: RequestOptions = {}
 ): Promise<UserProfile> {
   const response = await apiClient.get<unknown>("/users/me", {
-    signal: options.signal,
+    ...(options.signal ? { signal: options.signal } : {}),
   });
   if (!isUserProfile(response.data)) {
     throw new Error("Server returned an invalid user profile");
@@ -100,7 +100,7 @@ export async function getChats(
   options: RequestOptions = {}
 ): Promise<ChatItem[]> {
   const response = await apiClient.get<unknown>("/chats", {
-    signal: options.signal,
+    ...(options.signal ? { signal: options.signal } : {}),
   });
   if (!Array.isArray(response.data) || !response.data.every(isChatItem)) {
     throw new Error("Server returned an invalid chats list");
@@ -113,7 +113,7 @@ export async function deleteChat(
   options: RequestOptions = {}
 ): Promise<void> {
   await apiClient.delete(`/chats/${encodeURIComponent(chatId)}`, {
-    signal: options.signal,
+    ...(options.signal ? { signal: options.signal } : {}),
   });
 }
 
@@ -125,7 +125,7 @@ export async function createChat(
     "/chats",
     { message, image_urls: options.imageUrls ?? [] },
     {
-      signal: options.signal,
+      ...(options.signal ? { signal: options.signal } : {}),
       timeout: CHAT_CREATE_TIMEOUT_MS,
     }
   );
@@ -143,7 +143,7 @@ export async function uploadChatImage(
   formData.append("file", file);
 
   const response = await apiClient.post<unknown>("/chats/upload", formData, {
-    signal: options.signal,
+    ...(options.signal ? { signal: options.signal } : {}),
     timeout: UPLOAD_TIMEOUT_MS,
   });
   if (!isChatImageUploadResponse(response.data)) {
@@ -158,7 +158,7 @@ export async function getChatMessages(
 ): Promise<ChatMessageResponse[]> {
   const response = await apiClient.get<unknown>(
     `/chats/${encodeURIComponent(chatId)}/messages`,
-    { signal: options.signal }
+    { ...(options.signal ? { signal: options.signal } : {}) }
   );
   if (
     !Array.isArray(response.data) ||
@@ -425,7 +425,7 @@ export async function identifyPlant(
   }
 
   const response = await apiClient.post<unknown>("/plants/identify", formData, {
-    signal: options.signal,
+    ...(options.signal ? { signal: options.signal } : {}),
     timeout: UPLOAD_TIMEOUT_MS,
   });
   if (!isPlantIdentificationResult(response.data)) {

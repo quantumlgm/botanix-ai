@@ -457,7 +457,7 @@ export function IdentifyScreen({ onOpenChat, onBack }: IdentifyScreenProps) {
                             : "bg-surface-soft"
                         }`}
                       >
-                        <CareTipIcon careKey={tip.key} tone={tip.tone} />
+                        <CareTipIcon careKey={tip.key} tone={tip.tone ?? "default"} />
                         <p className="mt-2 text-[10px] font-medium text-ink/70">
                           {tip.label}
                         </p>

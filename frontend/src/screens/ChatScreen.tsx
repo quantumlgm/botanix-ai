@@ -407,15 +407,15 @@ export function ChatScreen({
         skipHistoryLoadForRef.current = createdChatId;
         setCurrentChatId(createdChatId);
         setMessages((previous) =>
-          previous.map((message) =>
-            message.id === assistantMessageId
-              ? {
-                  ...message,
-                  content: newChat.reply,
-                  status: newChat.reply.trim() ? undefined : "error",
-                }
-              : message
-          )
+          previous.map((message) => {
+            if (message.id !== assistantMessageId) {
+              return message;
+            }
+            const { status: _removed, ...rest } = message;
+            return newChat.reply.trim()
+              ? { ...rest, content: newChat.reply }
+              : { ...rest, content: newChat.reply, status: "error" };
+          })
         );
         onChatCreated?.(createdChatId);
 
@@ -433,15 +433,13 @@ export function ChatScreen({
           if (controller.signal.aborted) return;
           streamedTextRef.current += chunk;
           setMessages((previous) =>
-            previous.map((message) =>
-              message.id === assistantMessageId
-                ? {
-                    ...message,
-                    content: message.content + chunk,
-                    status: undefined,
-                  }
-                : message
-            )
+            previous.map((message) => {
+              if (message.id !== assistantMessageId) {
+                return message;
+              }
+              const { status: _removed, ...rest } = message;
+              return { ...rest, content: message.content + chunk };
+            })
           );
         },
         { signal: controller.signal, imageUrls }

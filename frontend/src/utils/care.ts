@@ -123,12 +123,14 @@ function parseTableRow(line: string): { key: CareTipKey; value: string } | null 
     .map((cell) => cell.trim())
     .filter(Boolean);
 
-  if (cells.length < 2 || /^:?-{2,}/.test(cells[0])) {
+  const firstCell = cells[0];
+  const secondCell = cells[1];
+  if (!firstCell || !secondCell || /^:?-{2,}/.test(firstCell)) {
     return null;
   }
 
-  const topic = findTopic(cells[0]);
-  const value = cleanValue(cells[1]);
+  const topic = findTopic(firstCell);
+  const value = cleanValue(secondCell);
 
   if (!topic || !value) {
     return null;
@@ -162,8 +164,14 @@ function parseCareLine(
     return null;
   }
 
-  const topic = findTopic(match[1]);
-  const value = cleanValue(match[2]);
+  const rawTopic = match[1];
+  const rawValue = match[2];
+  if (!rawTopic || !rawValue) {
+    return null;
+  }
+
+  const topic = findTopic(rawTopic);
+  const value = cleanValue(rawValue);
 
   if (!topic || !value) {
     return null;
