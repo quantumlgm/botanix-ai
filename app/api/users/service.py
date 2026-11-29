@@ -3,15 +3,18 @@ import secrets
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, Request, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.chat.models import Chat, ChatMessage
 from app.api.users.models import User
 from app.api.users.schemas import TelegramUserPayload
 from app.core.config import settings
+from app.core.functions import extract_object_key
 from app.core.security import validate_init_data
 from app.services.postgres import get_session
+from app.services.s3 import delete_images
 
 logger = logging.getLogger(__name__)
 
@@ -91,3 +94,33 @@ async def get_current_user(
     request.state.user_id = str(user.id)
 
     return user
+
+
+async def delete_user_account(session: AsyncSession, user: User) -> None:
+    urls_query = (
+        select(ChatMessage.image_urls)
+        .join(Chat, ChatMessage.chat_id == Chat.id)
+        .where(
+            Chat.user_id == user.id,
+            func.jsonb_array_length(ChatMessage.image_urls) > 0,
+        )
+    )
+    urls_result = await session.execute(urls_query)
+    object_keys = [
+        key
+        for urls in urls_result.scalars().all()
+        for url in urls
+        if (key := extract_object_key(url)) is not None
+    ]
+
+    await session.delete(user)
+    await session.commit()
+
+    if object_keys:
+        deleted = await delete_images(object_keys)
+        if not deleted:
+            logger.warning(
+                "Failed to delete S3 objects for user %s: %s",
+                user.id,
+                object_keys,
+            )

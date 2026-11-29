@@ -10,19 +10,25 @@ from bot.handlers.basic import router as basic_router
 from bot.handlers.identify import router as indetify_router
 
 
-async def main() -> None:
-    bot = Bot(
+def create_bot() -> Bot:
+    return Bot(
         token=settings.BOT_TOKEN,
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
 
-    dp = Dispatcher()
 
+def create_dispatcher() -> Dispatcher:
+    dp = Dispatcher()
     dp.include_router(basic_router)
     dp.include_router(indetify_router)
+    return dp
+
+
+async def main() -> None:
+    bot = create_bot()
+    dp = create_dispatcher()
 
     await set_bot_commands(bot)
-
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)
 

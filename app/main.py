@@ -26,7 +26,12 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI()
+app = FastAPI(
+    lifespan=lifespan,
+    docs_url="/docs" if settings.DEBUG else None,
+    redoc_url="/redoc" if settings.DEBUG else None,
+    openapi_url="/openapi.json" if settings.DEBUG else None,
+)
 app.state.limiter = limiter
 
 
@@ -51,8 +56,14 @@ app.add_middleware(
         origin.strip() for origin in settings.CORS_ALLOWED_ORIGINS if origin.strip()
     ],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=[
+        "Content-Type",
+        "Authorization",
+        "X-Telegram-Init-Data",
+        "X-Bot-Secret",
+        "X-Telegram-User-Id",
+    ],
 )
 
 
@@ -79,7 +90,9 @@ async def start_bot():
 
 
 async def main():
-    await asyncio.gather(start_app(), start_bot())
+    async with asyncio.TaskGroup() as tg:
+        tg.create_task(start_app())
+        tg.create_task(start_bot())
 
 
 if __name__ == "__main__":
